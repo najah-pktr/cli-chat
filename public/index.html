@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Talkomatic Chat</title>
+    <style>
+        body {
+            background: black;
+            color: #00FF00;
+            font-family: monospace;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        #messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        #form {
+            display: flex;
+            border-top: 1px solid #00FF00;
+        }
+        #input {
+            flex: 1;
+            background: black;
+            color: #00FF00;
+            border: none;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 1em;
+        }
+        #input:focus {
+            outline: none;
+        }
+        .typing {
+            font-style: italic;
+            color: #888;
+            padding-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="messages"></div>
+    <div id="typing" class="typing"></div>
+    <form id="form">
+        <input id="input" autocomplete="off" placeholder="Type your message..." />
+    </form>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+
+        const username = prompt("Enter your name:");
+        socket.emit("set username", username);
+
+        const form = document.getElementById("form");
+        const input = document.getElementById("input");
+        const messages = document.getElementById("messages");
+        const typingDiv = document.getElementById("typing");
+
+        let typingTimeout;
+
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (input.value) {
+                socket.emit("chat message", input.value);
+                input.value = "";
+                socket.emit("typing", false);
+            }
+        });
+
+        input.addEventListener("input", () => {
+            socket.emit("typing", true);
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                socket.emit("typing", false);
+            }, 1000);
+        });
+
+        // Chat messages
+        socket.on("chat message", (data) => {
+            const div = document.createElement("div");
+            div.textContent = `${data.username}: ${data.msg}`;
+            div.style.color = data.color;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        });
+
+        // User joined
+        socket.on("user joined", (msg) => {
+            const div = document.createElement("div");
+            div.textContent = msg;
+            div.style.color = "#0f0";
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        });
+
+        // User left
+        socket.on("user left", (msg) => {
+            const div = document.createElement("div");
+            div.textContent = msg;
+            div.style.color = "#f00";
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        });
+
+        // Typing indicator
+        socket.on("typing", (data) => {
+            if(data.isTyping && data.username !== username){
+                typingDiv.textContent = `${data.username} is typing...`;
+            } else {
+                typingDiv.textContent = '';
+            }
+        });
+    </script>
+</body>
+</html>

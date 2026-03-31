@@ -1,0 +1,26 @@
+{
+  "name": "talkdh",
+  "version": "1.0.0",
+  "description": "Real-time terminal chat. Type and watch others type live.",
+  "main": "index.js",
+  "bin": {
+    "talkdh": "./cli-client.js"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "keywords": ["chat", "terminal", "cli", "realtime", "talkdh"],
+  "author": "najah-pktr",
+  "license": "MIT",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "express": "^5.2.1",
+    "socket.io": "^4.8.3",
+    "socket.io-client": "^4.8.3"
+  }
+}
