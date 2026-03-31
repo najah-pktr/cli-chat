@@ -5,7 +5,7 @@ const { io } = require("socket.io-client");
 const chalk = require("chalk");
 
 // ─── Config ───────────────────────────────────────────────────────────────────
-const SERVER_URL = process.env.TALKDH_SERVER || "https://your-app.up.railway.app";
+const SERVER_URL = process.env.TALKDH_SERVER || "https://talkdhcli.onrender.com";
 const VERSION = "1.0.0";
 
 // ─── Terminal utils ───────────────────────────────────────────────────────────
